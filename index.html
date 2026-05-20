@@ -256,7 +256,8 @@ function isMarketOpen(){
 
 async function fp(code){
   try{
-    const r=await fetch(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${TW[code]}&json=1&delay=0`);
+    const twseUrl=`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${TW[code]}&json=1&delay=0`;
+    const r=await fetch(`https://corsproxy.io/?${encodeURIComponent(twseUrl)}`);
     const d=await r.json(), m=d.msgArray[0];
     // z = 成交價 (盤中), y = 昨收, c = 收盤
     const livePrice=parseFloat(m.z);
