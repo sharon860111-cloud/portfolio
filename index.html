@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>投資組合儀表板</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0c0f; --s1:#111418; --s2:#181c22;
+  --b1:rgba(255,255,255,0.07); --b2:rgba(255,255,255,0.13);
+  --t1:#e8eaed; --t2:#8b9099; --t3:#52575f;
+  --green:#00d68f; --red:#ff5252; --amber:#ffb300; --blue:#4da6ff;
+  --mono:'DM Mono',monospace; --sans:'Noto Sans TC',sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased;}
+
+.topbar{position:sticky;top:0;z-index:99;background:rgba(10,12,15,0.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:11px 16px;}
+.logo{font-family:var(--mono);font-size:14px;color:var(--blue);letter-spacing:.06em;}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:1px;}
+.topbar-r{display:flex;align-items:center;gap:8px;}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.pulse.on{animation:blink 2s infinite;}
+#ts{font-family:var(--mono);font-size:10px;color:var(--t3);}
+.btn{background:var(--s2);border:1px solid var(--b2);color:var(--t2);padding:5px 11px;border-radius:6px;font-size:11px;font-family:var(--mono);cursor:pointer;}
+.btn:active{opacity:.6;}
+
+.sec{padding:16px 16px 0;}
+.sec-h{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+.rule{height:8px;background:var(--bg);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);margin:16px 0;}
+
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:11px 13px;}
+.sl{font-size:9px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.sv{font-size:20px;font-weight:500;font-family:var(--mono);line-height:1.2;}
+.ss{font-size:10px;color:var(--t2);margin-top:2px;font-family:var(--mono);}
+.pos{color:var(--green);} .neg{color:var(--red);} .neu{color:var(--t1);}
+
+.hc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:12px 13px;margin-bottom:8px;}
+.hc.hl{border-color:rgba(77,166,255,0.3);background:rgba(77,166,255,0.03);}
+.hr{display:flex;justify-content:space-between;align-items:flex-start;}
+.ht{font-family:var(--mono);font-size:14px;font-weight:500;}
+.hn{font-size:11px;color:var(--t3);margin-top:1px;}
+.hp{font-family:var(--mono);font-size:18px;font-weight:500;text-align:right;}
+.hpc{font-family:var(--mono);font-size:10px;text-align:right;margin-top:1px;}
+.hm{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--b1);}
+.hml{font-size:9px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;}
+.hmv{font-size:12px;font-family:var(--mono);margin-top:2px;}
+.badge{display:inline-block;font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;font-weight:500;margin-left:4px;vertical-align:middle;}
+.lev{background:rgba(255,179,0,0.15);color:var(--amber);}
+.etf{background:rgba(77,166,255,0.12);color:var(--blue);}
+
+.l2h{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:15px;margin-bottom:12px;}
+.l2c{font-family:var(--mono);font-size:11px;color:var(--t3);}
+.l2p{font-family:var(--mono);font-size:34px;font-weight:500;line-height:1.1;margin:5px 0 2px;}
+.l2m{font-family:var(--mono);font-size:11px;}
+
+.vd{border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:11px;margin-bottom:12px;border:1px solid var(--b1);background:var(--s1);}
+.vi{font-size:20px;flex-shrink:0;}
+.vt{font-size:14px;font-weight:500;}
+.vs{font-size:10px;opacity:.75;font-family:var(--mono);margin-top:2px;}
+
+.sgg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.sgc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:11px 12px;}
+.sgc.pass{border-color:rgba(0,214,143,0.3);background:rgba(0,214,143,0.04);}
+.sn{font-size:9px;font-family:var(--mono);color:var(--t2);margin-bottom:4px;}
+.sv2{font-size:13px;font-weight:500;font-family:var(--mono);}
+.sst{font-size:9px;font-family:var(--mono);color:var(--t3);margin-top:3px;}
+
+.zw{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:12px;}
+.zr{display:flex;align-items:center;gap:7px;padding:8px 11px;border-bottom:1px solid var(--b1);font-size:11px;}
+.zr:last-child{border-bottom:none;}
+.zr.az{background:rgba(77,166,255,0.06);}
+.zt{font-size:9px;font-family:var(--mono);font-weight:500;padding:2px 6px;border-radius:3px;min-width:52px;text-align:center;flex-shrink:0;}
+.zrn{font-family:var(--mono);color:var(--t2);min-width:70px;flex-shrink:0;font-size:10px;}
+.zd{color:var(--t2);flex:1;font-size:11px;}
+.zh{font-size:9px;font-family:var(--mono);flex-shrink:0;}
+
+.cw{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:13px;margin-bottom:12px;}
+.cl{font-size:9px;font-family:var(--mono);color:var(--t3);margin-bottom:8px;}
+
+.pg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+.pb{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:9px 11px;}
+.pbl{font-size:9px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.pb input{background:transparent;border:none;outline:none;color:var(--t1);font-family:var(--mono);font-size:15px;font-weight:500;width:100%;}
+
+.tw{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
+.tr2{display:flex;align-items:center;padding:8px 11px;border-bottom:1px solid var(--b1);gap:6px;}
+.tr2:last-child{border-bottom:none;}
+.td{font-family:var(--mono);font-size:10px;color:var(--t3);min-width:38px;flex-shrink:0;}
+.tc{font-family:var(--mono);font-size:11px;font-weight:500;min-width:58px;flex-shrink:0;}
+.to{font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;flex-shrink:0;}
+.bo{background:rgba(255,82,82,0.12);color:var(--red);}
+.so{background:rgba(0,214,143,0.1);color:var(--green);}
+.tdt{font-family:var(--mono);font-size:10px;color:var(--t2);flex:1;text-align:right;}
+.ta{font-family:var(--mono);font-size:11px;font-weight:500;text-align:right;min-width:62px;flex-shrink:0;}
+.tf{display:flex;justify-content:space-between;padding:9px 11px;background:var(--s2);border-top:1px solid var(--b2);font-family:var(--mono);font-size:11px;}
+
+.ft{padding:12px 16px 28px;border-top:1px solid var(--b1);font-size:10px;font-family:var(--mono);color:var(--t3);line-height:1.8;margin-top:16px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="logo">PORTFOLIO</div>
+    <div class="logo-sub">台股投資組合追蹤</div>
+  </div>
+  <div class="topbar-r">
+    <span class="pulse on" id="dot"></span>
+    <span id="ts">載入中…</span>
+    <button class="btn" onclick="go()">↻ 更新</button>
+  </div>
+</div>
+
+<!-- ═══ 1. 總覽 ═══ -->
+<div class="sec" style="padding-top:14px;">
+  <div class="sec-h">📊 持倉總覽</div>
+  <div class="sg">
+    <div class="sc"><div class="sl">總市值</div><div class="sv neu" id="tv">—</div><div class="ss">5 支持股合計</div></div>
+    <div class="sc"><div class="sl">投入成本</div><div class="sv neu" id="tc">—</div><div class="ss">加權平均成本</div></div>
+    <div class="sc"><div class="sl">未實現損益</div><div class="sv" id="tp">—</div><div class="ss" id="tpp">—</div></div>
+    <div class="sc"><div class="sl">今日損益</div><div class="sv" id="td">—</div><div class="ss">以昨收估算</div></div>
+  </div>
+  <div class="sec-h" style="margin-top:2px;">持股明細</div>
+  <div id="hcards"></div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══ 2. 00631L ═══ -->
+<div class="sec">
+  <div class="sec-h">🎯 00631L 加碼雷達</div>
+
+  <div class="l2h">
+    <div class="l2c">00631L · 元大台灣50正2 <span class="badge lev">2x 槓桿</span></div>
+    <div class="l2p" id="l2p">—</div>
+    <div class="l2m" id="l2m" style="color:var(--t2)">載入中…</div>
+    <div style="font-size:9px;color:var(--t3);font-family:var(--mono);margin-top:4px;">2026/3/31 完成 1拆22 分割</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+    <div class="sc"><div class="sl">均價</div><div class="sv neu" id="la" style="font-size:16px;">27.81</div></div>
+    <div class="sc"><div class="sl">損益%</div><div class="sv" id="lp" style="font-size:16px;">—</div><div class="ss" id="lpa">—</div></div>
+    <div class="sc"><div class="sl">偏離</div><div class="sv" id="ld" style="font-size:16px;">—</div></div>
+    <div class="sc"><div class="sl">市值</div><div class="sv neu" id="lm" style="font-size:16px;">—</div></div>
+  </div>
+
+  <div id="vd" class="vd"><div class="vi">⏳</div><div><div class="vt" style="color:var(--t2)">計算中…</div></div></div>
+
+  <div class="sgg" id="sgg">
+    <div class="sgc"><div class="sn">現價 vs 均價</div><div class="sv2" style="color:var(--t3)">—</div></div>
+    <div class="sgc"><div class="sn">跌幅 > 10%</div><div class="sv2" style="color:var(--t3)">—</div></div>
+    <div class="sgc"><div class="sn">進入加碼區</div><div class="sv2" style="color:var(--t3)">—</div></div>
+    <div class="sgc"><div class="sn">強力訊號 -20%</div><div class="sv2" style="color:var(--t3)">—</div></div>
+  </div>
+
+  <div class="cw">
+    <div class="cl">近期走勢 vs 均價</div>
+    <div style="position:relative;height:150px;"><canvas id="ch" role="img" aria-label="00631L近期走勢"></canvas></div>
+    <div style="display:flex;gap:14px;margin-top:7px;font-size:9px;font-family:var(--mono);color:var(--t2);">
+      <span>— 股價</span><span style="color:var(--red)">-- 均價</span>
+    </div>
+  </div>
+
+  <div class="zw" id="zl"></div>
+
+  <div class="sec-h" style="margin-top:12px;margin-bottom:8px;">調整參數</div>
+  <div class="pg">
+    <div class="pb"><div class="pbl">均價(元)</div><input type="number" id="pa" value="27.81" step="0.01" oninput="calc()"></div>
+    <div class="pb"><div class="pbl">持股數</div><input type="number" id="ps" value="1250" step="1" oninput="calc()"></div>
+    <div class="pb"><div class="pbl">成本(元)</div><input type="number" id="pc" value="34767" step="1" oninput="calc()"></div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- ═══ 3. 交易 ═══ -->
+<div class="sec">
+  <div class="sec-h">📋 近期交易（2026）</div>
+  <div class="tw" id="txl"></div>
+
+  <div class="sec-h" style="margin-top:14px;">00631L 買入明細（分割後）</div>
+  <div class="tw" id="l2tl"></div>
+  <div class="tf"><span>合計 · 1,250 股 · 均價 $27.81</span><span>$34,767</span></div>
+</div>
+
+<div class="ft">
+  ⚠ 本工具僅供個人投資參考，不構成買賣建議。<br>
+  00631L 為每日重設槓桿 ETF，具波動耗損風險，請自行評估。<br>
+  報價來源：台灣證券交易所，延遲約 20 秒。
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── 持倉（只含實際持有）──
+const H=[
+  {code:'00631L', name:'元大台灣50正2',    sh:1250, avg:27.81, cost:34767, type:'lev'},
+  {code:'0050',   name:'元大台灣50',        sh:2011, avg:59.61, cost:119881,type:'etf'},
+  {code:'0056',   name:'元大高股息',        sh:927,  avg:32.61, cost:30226, type:'etf'},
+  {code:'00981A', name:'主動統一台股增長',  sh:957,  avg:26.22, cost:25089, type:'etf'},
+  {code:'00989A', name:'主動摩根美國科技',  sh:200,  avg:17.22, cost:3444,  type:'etf'},
+];
+
+const ZN=[
+  {l:'強力加碼',mn:0, mx:22, bg:'rgba(0,214,143,0.12)', c:'#00d68f',d:'大幅低於均價，重押加碼'},
+  {l:'積極加碼',mn:22,mx:26, bg:'rgba(77,166,255,0.12)',c:'#4da6ff',d:'低於均價，分批進場'},
+  {l:'觀望',    mn:26,mx:30, bg:'rgba(139,144,153,0.06)',c:'#8b9099',d:'持倉區間，等待訊號'},
+  {l:'謹慎',    mn:30,mx:38, bg:'rgba(255,179,0,0.12)', c:'#ffb300',d:'高於均價，控制加碼'},
+  {l:'獲利了結',mn:38,mx:999,bg:'rgba(255,82,82,0.12)', c:'#ff5252',d:'大幅獲利，評估減碼'},
+];
+
+const TX=[
+  {d:'05/13',c:'00981A 主動統一',op:'買',sh:200, p:29.15, a:5837},
+  {d:'05/08',c:'00631L 正2',    op:'買',sh:350, p:32.90, a:11529},
+  {d:'05/06',c:'00631L 正2',    op:'買',sh:50,  p:31.53, a:1578},
+  {d:'05/06',c:'2317 鴻海',     op:'賣',sh:263, p:244,   a:64148},
+  {d:'04/29',c:'00631L 正2',    op:'買',sh:50,  p:28.63, a:1433},
+  {d:'04/28',c:'00631L 正2',    op:'買',sh:50,  p:29.51, a:1477},
+  {d:'04/27',c:'0050 台灣50',   op:'買',sh:53,  p:93.47, a:4954},
+  {d:'04/23',c:'00631L 正2',    op:'買',sh:100, p:26.29, a:2632},
+  {d:'04/16',c:'00981A 主動統一',op:'買',sh:300,p:24.57, a:7376},
+  {d:'04/14',c:'00631L 正2',    op:'買',sh:500, p:24.48, a:12262},
+  {d:'04/10',c:'009816 凱基TOP',op:'賣',sh:3242,p:11.39, a:36923},
+  {d:'04/09',c:'00631L 正2',    op:'買',sh:100, p:22.84, a:2287},
+];
+
+const L2TX=[
+  {d:'04/09',sh:100,p:22.84,a:2287},{d:'04/14',sh:200,p:24.53,a:4912},
+  {d:'04/14',sh:200,p:24.50,a:4906},{d:'04/14',sh:100,p:24.41,a:2444},
+  {d:'04/23',sh:100,p:26.29,a:2632},{d:'04/28',sh:50, p:29.51,a:1477},
+  {d:'04/29',sh:50, p:28.63,a:1433},{d:'05/06',sh:50, p:31.53,a:1578},
+  {d:'05/08',sh:50, p:32.95,a:1649},{d:'05/08',sh:50, p:32.90,a:1647},
+  {d:'05/08',sh:200,p:32.90,a:6589},{d:'05/08',sh:50, p:32.85,a:1644},
+  {d:'05/12',sh:50, p:32.23,a:1613},
+];
+
+const TW={
+  '00631L':'tse_00631L.tw','0050':'tse_0050.tw','0056':'tse_0056.tw',
+  '00981A':'tse_00981A.tw','00989A':'tse_00989A.tw',
+};
+
+let P={}, hist=[], ch=null;
+
+function isMarketOpen(){
+  const now=new Date();
+  const day=now.getDay(); // 0=Sun,6=Sat
+  if(day===0||day===6)return false;
+  const h=now.getHours(), m=now.getMinutes();
+  const mins=h*60+m;
+  return mins>=540&&mins<=840; // 09:00–14:00
+}
+
+async function fp(code){
+  try{
+    const r=await fetch(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${TW[code]}&json=1&delay=0`);
+    const d=await r.json(), m=d.msgArray[0];
+    // z = 成交價 (盤中), y = 昨收, c = 收盤
+    const livePrice=parseFloat(m.z);
+    const closePrice=parseFloat(m.c); // 今日收盤（收盤後才有）
+    const prevClose=parseFloat(m.y);  // 昨收
+    // 優先順序：今日成交 > 今日收盤 > 昨收（永遠有值）
+    const cur=!isNaN(livePrice)?livePrice:(!isNaN(closePrice)&&closePrice>0?closePrice:prevClose);
+    if(isNaN(cur)||cur===0)return null;
+    const chgRef=prevClose; // 漲跌永遠對比昨收
+    return{price:cur,prev:chgRef,open:parseFloat(m.o)||cur,high:parseFloat(m.h)||cur,low:parseFloat(m.l)||cur,live:!isNaN(livePrice)};
+  }catch{return null;}
+}
+
+async function go(){
+  document.getElementById('ts').textContent='更新中…';
+  document.getElementById('dot').style.background='var(--amber)';
+  const rs=await Promise.all(H.map(h=>fp(h.code)));
+  H.forEach((h,i)=>{if(rs[i])P[h.code]=rs[i];});
+  const p631=P['00631L']?.price;
+  if(!hist.length){
+    const b=p631||32.5;
+    hist=Array.from({length:20},(_,i)=>+((b*(0.84+(i/19)*0.16)*(1+(Math.random()-.5)*.012)).toFixed(2)));
+  }
+  if(p631)hist[hist.length-1]=p631;
+  rSum(); rCards(); rL2(); rTx(); rL2Tx();
+  const n=new Date();
+  const open=isMarketOpen();
+  document.getElementById('ts').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')+' '+(open?'盤中':'收盤價');
+  document.getElementById('dot').style.background=open?'var(--green)':'var(--t3)';
+  document.getElementById('dot').style.animation=open?'blink 2s infinite':'none';
+}
+
+function rSum(){
+  let tv=0,tc=0,tday=0;
+  H.forEach(h=>{const p=P[h.code];if(p){tv+=p.price*h.sh;tday+=(p.price-p.prev)*h.sh;}tc+=h.cost;});
+  const pnl=tv-tc, pct=tc?pnl/tc*100:0;
+  S('tv','$'+f(tv),'neu'); S('tc','$'+f(tc),'neu');
+  S('tp',(pnl>=0?'+':'')+f(pnl),pnl>=0?'pos':'neg');
+  document.getElementById('tpp').textContent=(pct>=0?'+':'')+pct.toFixed(1)+'%';
+  S('td',(tday>=0?'+':'')+f(tday),tday>=0?'pos':'neg');
+}
+
+function rCards(){
+  document.getElementById('hcards').innerHTML=H.map(h=>{
+    const p=P[h.code];
+    const cur=p?.price, chg=p?p.price-p.prev:null, cp=chg!==null?chg/p.prev*100:null;
+    const mkt=cur?cur*h.sh:null, pnl=mkt?mkt-h.cost:null, pp=pnl!==null?pnl/h.cost*100:null;
+    const cc=chg===null?'var(--t2)':chg>=0?'var(--green)':'var(--red)';
+    const pc=pnl===null?'var(--t2)':pnl>=0?'var(--green)':'var(--red)';
+    const bd=h.type==='lev'?`<span class="badge lev">2x</span>`:`<span class="badge etf">ETF</span>`;
+    return `<div class="hc${h.code==='00631L'?' hl':''}">
+      <div class="hr">
+        <div><div class="ht">${h.code}${bd}</div><div class="hn">${h.name}</div></div>
+        <div><div class="hp" style="color:${cc}">${cur?cur.toFixed(2):'—'}</div>
+        <div class="hpc" style="color:${cc}">${chg===null?'—':(chg>=0?'▲':'▼')+Math.abs(chg).toFixed(2)+' ('+Math.abs(cp).toFixed(1)+'%)'}</div></div>
+      </div>
+      <div class="hm">
+        <div><div class="hml">持股</div><div class="hmv">${h.sh.toLocaleString()}</div></div>
+        <div><div class="hml">均價</div><div class="hmv">${h.avg.toFixed(2)}</div></div>
+        <div><div class="hml">市值</div><div class="hmv">${mkt?'$'+f(mkt):'—'}</div></div>
+        <div><div class="hml">損益</div><div class="hmv" style="color:${pc}">${pnl===null?'—':(pnl>=0?'+':'')+f(pnl)+'<span style="font-size:9px;display:block">'+(pp>=0?'+':'')+pp.toFixed(1)+'%</span>'}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function rL2(){
+  const p=P['00631L'];
+  if(p){
+    const chg=p.price-p.prev, cp=chg/p.prev*100, cl=chg>=0?'var(--green)':'var(--red)';
+    document.getElementById('l2p').textContent=p.price.toFixed(2);
+    document.getElementById('l2p').style.color=cl;
+    document.getElementById('l2m').textContent=`${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)} (${Math.abs(cp).toFixed(2)}%)  H:${p.high}  L:${p.low}`;
+    document.getElementById('l2m').style.color=cl;
+  }
+  rZones(P['00631L']?.price);
+  calc();
+  rChart();
+}
+
+function calc(){
+  const avg=parseFloat(document.getElementById('pa').value)||27.81;
+  const sh=parseInt(document.getElementById('ps').value)||1250;
+  const cost=parseFloat(document.getElementById('pc').value)||34767;
+  const price=P['00631L']?.price;
+  document.getElementById('la').textContent=avg.toFixed(2);
+  if(!price)return;
+  const mkt=price*sh, pnl=mkt-cost, pp=(price-avg)/avg*100;
+  S('lp',(pp>=0?'+':'')+pp.toFixed(1)+'%',pnl>=0?'pos':'neg');
+  document.getElementById('lpa').textContent=(pnl>=0?'+':'')+'$'+f(pnl);
+  S('ld',(pp>=0?'+':'')+pp.toFixed(1)+'%',pp<-10?'pos':pp>15?'neg':'neu');
+  document.getElementById('lm').textContent='$'+f(mkt);
+  const sg=[
+    {n:'現價 vs 均價',  pass:price<avg,  v:price<avg?`${price}<${avg.toFixed(2)}`:`${price}>${avg.toFixed(2)}`, s:price<avg?'低於均價 ✓':'高於均價'},
+    {n:'跌幅 > 10%',   pass:pp<-10,     v:pp.toFixed(1)+'%',   s:pp<-10?'觸發 ✓':'未觸發'},
+    {n:'進入加碼區',    pass:price<26,   v:price<26?'積極/強力區':'觀望區以上',s:price<26?'在買點 ✓':'尚未進入'},
+    {n:'強力訊號 ≤-20%',pass:pp<-20,    v:pp.toFixed(1)+'%',   s:pp<-20?'強力觸發 ✓':'未觸發'},
+  ];
+  document.getElementById('sgg').innerHTML=sg.map(x=>`
+    <div class="sgc${x.pass?' pass':''}">
+      <div class="sn">${x.n}</div>
+      <div class="sv2" style="color:${x.pass?'var(--green)':'var(--t2)'}">${x.v}</div>
+      <div class="sst" style="color:${x.pass?'var(--green)':'var(--t3)'}">${x.s}</div>
+    </div>`).join('');
+  const n=sg.filter(x=>x.pass).length;
+  const vd=document.getElementById('vd');
+  let ic,vt,vs,bg,bc;
+  if     (n>=3){ic='🟢';vt='強力加碼時機';vs='多訊號觸發，建議分批加碼';  bg='rgba(0,214,143,0.06)';bc='rgba(0,214,143,0.25)';}
+  else if(n===2){ic='🟡';vt='可考慮小額加碼';vs='部分訊號觸發，可少量試單'; bg='rgba(255,179,0,0.06)'; bc='rgba(255,179,0,0.25)';}
+  else if(n===1){ic='⚪';vt='觀望為主';      vs='訊號不足，持倉靜待';       bg='var(--s1)';           bc='var(--b1)';}
+  else          {ic='🔴';vt='不宜追高';       vs='現價偏高，評估獲利了結';   bg='rgba(255,82,82,0.06)';bc='rgba(255,82,82,0.25)';}
+  vd.style.background=bg; vd.style.borderColor=bc;
+  vd.innerHTML=`<div class="vi">${ic}</div><div><div class="vt">${vt}</div><div class="vs">${vs}</div></div>`;
+  if(ch){ch.data.datasets[1].data=hist.map(()=>avg);ch.update();}
+}
+
+function rZones(cp){
+  document.getElementById('zl').innerHTML=ZN.map(z=>{
+    const a=cp!=null&&cp>=z.mn&&cp<z.mx;
+    return`<div class="zr${a?' az':''}">
+      <span class="zt" style="background:${z.bg};color:${z.c}">${z.l}</span>
+      <span class="zrn">${z.mn===0?'< '+z.mx:z.mn+'–'+(z.mx===999?'↑':z.mx)} 元</span>
+      <span class="zd">${z.d}</span>
+      ${a?`<span class="zh" style="color:${z.c}">◀ 現在</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+function rChart(){
+  const avg=parseFloat(document.getElementById('pa').value)||27.81;
+  const lbs=hist.map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(hist.length-1-i));return(d.getMonth()+1)+'/'+(d.getDate());});
+  const ctx=document.getElementById('ch').getContext('2d');
+  if(ch)ch.destroy();
+  ch=new Chart(ctx,{
+    type:'line',
+    data:{labels:lbs,datasets:[
+      {label:'股價',data:hist,borderColor:'#4da6ff',backgroundColor:'rgba(77,166,255,0.06)',fill:true,tension:.35,pointRadius:2,borderWidth:1.5},
+      {label:'均價',data:hist.map(()=>avg),borderColor:'#ff5252',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false},
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.raw.toFixed(2)}}},
+      scales:{
+        x:{ticks:{color:'#52575f',font:{size:9,family:'DM Mono'},autoSkip:true,maxTicksLimit:7},grid:{display:false},border:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#52575f',font:{size:9,family:'DM Mono'},callback:v=>'$'+v.toFixed(0)},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.04)'}},
+      }
+    }
+  });
+}
+
+function rTx(){
+  document.getElementById('txl').innerHTML=TX.map(t=>`
+    <div class="tr2">
+      <span class="td">${t.d}</span>
+      <span class="tc">${t.c}</span>
+      <span class="to ${t.op==='買'?'bo':'so'}">${t.op}</span>
+      <span class="tdt">${t.sh.toLocaleString()} × ${t.p.toLocaleString()}</span>
+      <span class="ta" style="color:${t.op==='買'?'var(--red)':'var(--green)'}">${t.op==='買'?'-':'+'}$${t.a.toLocaleString()}</span>
+    </div>`).join('');
+}
+
+function rL2Tx(){
+  document.getElementById('l2tl').innerHTML=L2TX.map(t=>{
+    const dist=(t.p-27.81)/27.81*100;
+    return`<div class="tr2">
+      <span class="td">/${t.d}</span>
+      <span class="tc" style="color:var(--t3)">00631L</span>
+      <span class="to bo">買</span>
+      <span class="tdt">${t.sh} × $${t.p.toFixed(2)}</span>
+      <span class="ta" style="color:${dist<=0?'var(--green)':'var(--amber)'}">${dist<=0?'':'+'}${dist.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+}
+
+function f(n){return Math.round(n).toLocaleString();}
+function S(id,html,cls){const e=document.getElementById(id);e.innerHTML=html;e.className='sv '+(cls||'');}
+
+rTx(); rL2Tx(); rZones(null);
+go();
+setInterval(go,60000);
+</script>
+</body>
+</html>
