@@ -128,8 +128,13 @@ function parseCSV(text){
 function toProducts(rows){
   if(!rows.length)return [];
   const header=rows[0].map(h=>h.trim().replace(/^﻿/,''));
-  const idx=name=>header.indexOf(name);
-  const iSku=idx('貨號'), iName=idx('商品名稱'), iPrice=idx('價格'), iImg=idx('圖片網址'), iUrl=idx('蝦皮連結');
+  // 依序嘗試多種常見欄位名稱，找到第一個存在的就用
+  const idx=(...names)=>{
+    for(const n of names){const i=header.indexOf(n); if(i>-1)return i;}
+    return -1;
+  };
+  const iSku=idx('貨號'), iName=idx('商品名稱','名稱'), iPrice=idx('價格','售價'),
+        iImg=idx('圖片網址','圖片'), iUrl=idx('蝦皮連結','LINK','Link','連結','網址');
   const out=[];
   for(let r=1;r<rows.length;r++){
     const row=rows[r];
