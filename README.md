@@ -13,8 +13,8 @@
 | A001 | 範例商品 | 299 | https://... | https://shopee.tw/product/xxx/yyy |
 
 - **貨號**、**蝦皮連結**為必填，其餘可留空。
-- 右上角「共用」→ 一般存取權設為「知道連結的使用者」可檢視。
-- 網址列的 Sheet ID 是 `https://docs.google.com/spreadsheets/d/【這一段】/edit` 中間那一串。
+- 右上角「共用」→ 一般存取權設為「知道連結的使用者」可檢視（重要：不設這個，網頁抓不到資料，會顯示同步失敗）。
+- 網址列的 Sheet ID 是 `https://docs.google.com/spreadsheets/d/【這一段】/edit` 中間那一串；GID 是網址最後 `#gid=【這一段】`（指定要讀取哪個分頁）。
 
 ### 2. 設定 shop-search.html
 
@@ -23,7 +23,7 @@
 ```js
 const CONFIG = {
   SHEET_ID: '你的 Sheet ID',
-  SHEET_NAME: '商品清單',   // 分頁名稱，需與 Google Sheet 分頁名稱一致
+  SHEET_GID: '你的分頁 GID',
   SHOP_NAME: '你的賣場名稱',
   CACHE_MINUTES: 5,
 };

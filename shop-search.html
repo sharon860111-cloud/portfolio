@@ -85,8 +85,8 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:15px
 // 設定區：只要改這裡就好
 // ══════════════════════════════════════════════════════════
 const CONFIG = {
-  SHEET_ID: '在這裡貼上你的 Google Sheet ID',   // 網址 /d/ 和 /edit 中間那一串
-  SHEET_NAME: '商品清單',                        // Google Sheet 分頁（工作表）名稱
+  SHEET_ID: '16k3AEa0KJV2UpEdIvSVyucGyzkdxY79SJA86XCGxz5o', // 網址 /d/ 和 /edit 中間那一串
+  SHEET_GID: '194232140',                        // 網址列 #gid=xxxx 那一段（指定分頁）
   SHOP_NAME: '賣場貨號查詢',                      // 顯示在頁面上方的賣場名稱
   CACHE_MINUTES: 5,                              // 快取幾分鐘（避免每次開啟都重抓）
 };
@@ -98,11 +98,11 @@ const CONFIG = {
 
 document.getElementById('shopName').textContent = CONFIG.SHOP_NAME;
 
-const CACHE_KEY = 'shopSearchCache_' + CONFIG.SHEET_ID + '_' + CONFIG.SHEET_NAME;
+const CACHE_KEY = 'shopSearchCache_' + CONFIG.SHEET_ID + '_' + CONFIG.SHEET_GID;
 let PRODUCTS = [];
 
 function sheetUrl(){
-  return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}&t=${Date.now()}`;
+  return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&gid=${CONFIG.SHEET_GID}&t=${Date.now()}`;
 }
 
 function parseCSV(text){
